@@ -6,13 +6,12 @@ public class StumbleController : MonoBehaviour
 {
     [SerializeField] float lurchForce = 8f;
     [Header("Tilt")]
-    [SerializeField] Transform visual;   // drag the Visual object in here
+    [SerializeField] Transform visual;
     [SerializeField] Vector2 tilt;       // x = sideways (right +), y = forward (+), in degrees
     [SerializeField] float driftStrength = 15f;  // how hard the noise pushes (degrees per second)
     [SerializeField] float noiseSpeed = 0.7f;    // how fast the sway changes
     [SerializeField] float forwardBias = 0.3f;   // extra lean forward
     [SerializeField] float instability = 0.8f;   // how fast a lean grows on its own
-
     float noiseTime;
     Rigidbody rb;
     bool forwardHeld;
