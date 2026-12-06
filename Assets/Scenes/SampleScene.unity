@@ -1006,6 +1006,9 @@ MonoBehaviour:
   lurchSideKick: 6
   dipAmount: 0.25
   dipRecoverSpeed: 1
+  fallAngle: 60
+  fallSpeed: 600
+  getUpTime: 1.5
 --- !u!1 &569308916
 GameObject:
   m_ObjectHideFlags: 0
