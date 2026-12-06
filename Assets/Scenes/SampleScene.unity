@@ -993,9 +993,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 22ba1f9b0100e8544878985f519e8257, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StumbleController
-  lurchForce: 8
   visual: {fileID: 2050164200}
   tilt: {x: 0, y: 0}
+  driftStrength: 15
+  noiseSpeed: 0.7
+  forwardBias: 0.3
+  instability: 0.8
+  leanStrength: 60
+  lurchImpulse: 3
+  lurchInterval: 0.6
+  lurchForwardKick: 8
+  lurchSideKick: 6
+  dipAmount: 0.25
+  dipRecoverSpeed: 1
 --- !u!1 &569308916
 GameObject:
   m_ObjectHideFlags: 0

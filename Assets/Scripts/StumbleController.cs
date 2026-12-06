@@ -4,7 +4,6 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(Rigidbody))]
 public class StumbleController : MonoBehaviour
 {
-    [SerializeField] float lurchForce = 8f;
     [Header("Tilt")]
     [SerializeField] Transform visual;
     [SerializeField] Vector2 tilt;       // x = sideways (right +), y = forward (+), in degrees
@@ -14,14 +13,29 @@ public class StumbleController : MonoBehaviour
     [SerializeField] float instability = 0.8f;   // how fast a lean grows on its own
     [SerializeField] float leanStrength = 60f;   // how strong the lean is
 
+    [Header("Lurch")]
+    [SerializeField] float lurchImpulse = 3f;       // forward shove per lurch
+    [SerializeField] float lurchInterval = 0.6f;    // seconds between lurches while W is held
+    [SerializeField] float lurchForwardKick = 8f;   // extra forward tilt per lurch (degrees)
+    [SerializeField] float lurchSideKick = 6f;      // max random sideways tilt per lurch (degrees)
+    [SerializeField] float dipAmount = 0.25f;       // how far the body drops (metres)
+    [SerializeField] float dipRecoverSpeed = 1f;    // how fast it comes back up (metres per second)
+
     float noiseTime;
+    bool forwardHeld;
     Rigidbody rb;
     Vector2 leanInput;
-    bool forwardHeld;
+    float lurchTimer;          // counts down to the next lurch
+    bool lurchQueued;          // "a lurch should happen at the next physics step"
+    float dip;                 // current knee-buckle drop
+    Vector3 visualRestPosition;
+  
 
     void Awake()
     {
         rb = GetComponent<Rigidbody>();
+        // Store the visual's initial local position so we can dip down and back up
+        visualRestPosition = visual.localPosition;
     }
 
     void Update()
@@ -35,19 +49,31 @@ public class StumbleController : MonoBehaviour
             leanInput.x = right + left;
             leanInput.y = (Keyboard.current.sKey.isPressed || Keyboard.current.downArrowKey.isPressed) ? -1f : 0f;
         }
-
+        lurchTimer -= Time.deltaTime;
+        if(forwardHeld && lurchTimer <= 0f)
+        {
+            DoLurch();
+        }
         UpdateTilt(Time.deltaTime);
         ApplyTiltToVisual();
     }
 
     void FixedUpdate()
     {
-        if (forwardHeld) 
+        if(lurchQueued)
         {
-            rb.AddForce(transform.forward * lurchForce, ForceMode.Force);
+            rb.AddForce(transform.forward * lurchImpulse, ForceMode.Impulse);
+            lurchQueued = false;
         }
     }
-
+    void DoLurch()
+    {
+        lurchTimer = lurchInterval;
+        lurchQueued = true;
+        tilt.y += lurchForwardKick;
+        tilt.x += Random.Range(-lurchSideKick, lurchSideKick);
+        dip = dipAmount;
+    }
     void UpdateTilt(float dt)
     {
         noiseTime += dt * noiseSpeed;
@@ -65,6 +91,8 @@ public class StumbleController : MonoBehaviour
     void ApplyTiltToVisual()
     {
         visual.localRotation = Quaternion.Euler(tilt.y, 0f, -tilt.x);
+        dip = Mathf.MoveTowards(dip, 0f, dipRecoverSpeed * Time.deltaTime);
+        visual.localPosition = visualRestPosition - new Vector3(0f, dip, 0f);
     }
 
 }
