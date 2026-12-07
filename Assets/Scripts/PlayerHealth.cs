@@ -9,6 +9,7 @@ public class PlayerHealth : MonoBehaviour
     void Awake()
     {
         CurrentHealth = maxHealth;
+   
     }
 
     public void TakeDamage(int amount)

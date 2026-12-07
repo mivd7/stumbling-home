@@ -131,6 +131,7 @@ GameObject:
   - component: {fileID: 73993185}
   - component: {fileID: 73993184}
   - component: {fileID: 73993183}
+  - component: {fileID: 73993187}
   m_Layer: 0
   m_Name: Lamppost (2)
   m_TagString: Untagged
@@ -233,6 +234,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &73993187
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 73993182}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1855bf5b38493794db605ffd5f39a23c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Grabbable
 --- !u!1 &180661651
 GameObject:
   m_ObjectHideFlags: 0
@@ -470,6 +483,7 @@ GameObject:
   - component: {fileID: 309331075}
   - component: {fileID: 309331074}
   - component: {fileID: 309331073}
+  - component: {fileID: 309331077}
   m_Layer: 0
   m_Name: Lamppost (1)
   m_TagString: Untagged
@@ -572,6 +586,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &309331077
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 309331072}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1855bf5b38493794db605ffd5f39a23c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Grabbable
 --- !u!1 &330585543
 GameObject:
   m_ObjectHideFlags: 0
@@ -1010,6 +1036,8 @@ MonoBehaviour:
   fallAngle: 60
   fallSpeed: 600
   getUpTime: 1.5
+  grabRange: 1.2
+  grabSteadySpeed: 90
 --- !u!114 &517694074
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1287,6 +1315,7 @@ GameObject:
   - component: {fileID: 1442853121}
   - component: {fileID: 1442853120}
   - component: {fileID: 1442853119}
+  - component: {fileID: 1442853123}
   m_Layer: 0
   m_Name: Lamppost (3)
   m_TagString: Untagged
@@ -1389,6 +1418,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1442853123
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1442853118}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1855bf5b38493794db605ffd5f39a23c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Grabbable
 --- !u!1 &1983823629
 GameObject:
   m_ObjectHideFlags: 0
@@ -1401,6 +1442,7 @@ GameObject:
   - component: {fileID: 1983823632}
   - component: {fileID: 1983823631}
   - component: {fileID: 1983823630}
+  - component: {fileID: 1983823634}
   m_Layer: 0
   m_Name: Lamppost
   m_TagString: Untagged
@@ -1503,6 +1545,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1983823634
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1983823629}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1855bf5b38493794db605ffd5f39a23c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Grabbable
 --- !u!1 &2050164199
 GameObject:
   m_ObjectHideFlags: 0

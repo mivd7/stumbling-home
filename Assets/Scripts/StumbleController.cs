@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(Rigidbody), typeof(PlayerHealth))]
 public class StumbleController : MonoBehaviour
 {
-    enum State { Standing, Fallen }
+    enum State { Standing, Fallen, Grabbing }
 
     [Header("Tilt")]
     [SerializeField] Transform visual;
@@ -20,6 +20,7 @@ public class StumbleController : MonoBehaviour
     [SerializeField] float lurchInterval = 0.6f;    // seconds between lurches while W is held
     [SerializeField] float lurchForwardKick = 8f;   // extra forward tilt per lurch (degrees)
     [SerializeField] float lurchSideKick = 6f;      // max random sideways tilt per lurch (degrees)
+    [SerializeField] float lurchSteer = 1f;   // how much sideways lean turns into sideways movement
     [SerializeField] float dipAmount = 0.25f;       // how far the body drops (metres)
     [SerializeField] float dipRecoverSpeed = 1f;    // how fast it comes back up (metres per second)
 
@@ -28,19 +29,39 @@ public class StumbleController : MonoBehaviour
     [SerializeField] float fallSpeed = 300f;    // how fast the body drops to the ground (degrees per second)
     [SerializeField] float getUpTime = 1.5f;    // seconds lying on the ground
 
+    [Header("Grabbing")]
+    [SerializeField] float grabRange = 1.2f;   // how far away you can reach to grab something
+    [SerializeField] float grabSteadySpeed = 90f; // how many degrees per second the tilt moves back toward upright while holding on
+
     State state = State.Standing;
     float fallenTimer;
     Vector2 fallTarget;   // the tilt we're falling toward (90 degrees in the fall direction)
     float noiseTime;
     bool forwardHeld;
+    bool grabHeld;
     Rigidbody rb;
     PlayerHealth health;
     Vector2 leanInput;
+    Vector3 lurchDirection;
     float lurchTimer;          // counts down to the next lurch
     bool lurchQueued;          // "a lurch should happen at the next physics step"
     float dip;                 // current knee-buckle drop
     Vector3 visualRestPosition;
-  
+    Grabbable FindNearbyGrabbable()
+    {
+        Collider[] hits = Physics.OverlapSphere(transform.position, grabRange);
+
+        foreach (Collider hit in hits)
+        {
+            Grabbable grabbable = hit.GetComponentInParent<Grabbable>();
+            if (grabbable != null)
+            {
+                return grabbable;
+            }
+        }
+        return null; // nothing grabbable in reach
+    }
+
     void Awake()
     {
         rb = GetComponent<Rigidbody>();
@@ -53,6 +74,7 @@ public class StumbleController : MonoBehaviour
         if (Keyboard.current != null) 
         {
             forwardHeld = Keyboard.current.wKey.isPressed || Keyboard.current.upArrowKey.isPressed;
+            grabHeld = Keyboard.current.spaceKey.isPressed;
             float right = (Keyboard.current.dKey.isPressed || Keyboard.current.rightArrowKey.isPressed) ? 1f : 0f;
             float left = (Keyboard.current.aKey.isPressed || Keyboard.current.leftArrowKey.isPressed) ? -1f : 0f;
        
@@ -62,6 +84,15 @@ public class StumbleController : MonoBehaviour
         switch(state)
         {
             case State.Standing:
+                if (grabHeld)
+                {
+                    Grabbable grabbable = FindNearbyGrabbable();
+                    if (grabbable != null)
+                    {
+                        StartGrab();
+                        break;
+                    }
+                }
                 lurchTimer -= Time.deltaTime;
                 if (forwardHeld && lurchTimer <= 0f)
                 {
@@ -84,7 +115,15 @@ public class StumbleController : MonoBehaviour
                     GetUp();
                 }
                 break;
-            default:
+            case State.Grabbing:
+                if(!grabHeld)
+                {
+                    state = State.Standing;
+                }
+                else
+                {
+                    tilt = Vector2.MoveTowards(tilt, Vector2.zero, Time.deltaTime * grabSteadySpeed);
+                }
                 break;
         }
         ApplyTiltToVisual();
@@ -94,9 +133,21 @@ public class StumbleController : MonoBehaviour
     {
         if(lurchQueued)
         {
-            rb.AddForce(transform.forward * lurchImpulse, ForceMode.Impulse);
+            rb.AddForce(lurchDirection * lurchImpulse, ForceMode.Impulse);
             lurchQueued = false;
         }
+    }
+
+    void OnDrawGizmosSelected()
+    {
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawWireSphere(transform.position, grabRange);
+    }
+    void StartGrab()
+    {
+        state = State.Grabbing;
+        rb.linearVelocity = Vector3.zero;
+        lurchQueued = false;
     }
 
     void DoLurch()
@@ -105,6 +156,8 @@ public class StumbleController : MonoBehaviour
         lurchQueued = true;
         tilt.y += lurchForwardKick;
         tilt.x += Random.Range(-lurchSideKick, lurchSideKick);
+        float side = tilt.x / fallAngle;
+        lurchDirection = (transform.forward + transform.right * side * lurchSteer).normalized;
         dip = dipAmount;
     }
 
