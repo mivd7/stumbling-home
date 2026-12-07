@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-[RequireComponent(typeof(Rigidbody))]
+[RequireComponent(typeof(Rigidbody), typeof(PlayerHealth))]
 public class StumbleController : MonoBehaviour
 {
     enum State { Standing, Fallen }
@@ -23,7 +23,6 @@ public class StumbleController : MonoBehaviour
     [SerializeField] float dipAmount = 0.25f;       // how far the body drops (metres)
     [SerializeField] float dipRecoverSpeed = 1f;    // how fast it comes back up (metres per second)
 
-
     [Header("Falling")]
     [SerializeField] float fallAngle = 60f;     // tilt (degrees) where you can't stay up any more
     [SerializeField] float fallSpeed = 300f;    // how fast the body drops to the ground (degrees per second)
@@ -35,6 +34,7 @@ public class StumbleController : MonoBehaviour
     float noiseTime;
     bool forwardHeld;
     Rigidbody rb;
+    PlayerHealth health;
     Vector2 leanInput;
     float lurchTimer;          // counts down to the next lurch
     bool lurchQueued;          // "a lurch should happen at the next physics step"
@@ -44,7 +44,7 @@ public class StumbleController : MonoBehaviour
     void Awake()
     {
         rb = GetComponent<Rigidbody>();
-        // Store the visual's initial local position so we can dip down and back up
+        health = GetComponent<PlayerHealth>();
         visualRestPosition = visual.localPosition;
     }
 
@@ -59,33 +59,35 @@ public class StumbleController : MonoBehaviour
             leanInput.x = right + left;
             leanInput.y = (Keyboard.current.sKey.isPressed || Keyboard.current.downArrowKey.isPressed) ? -1f : 0f;
         }
-
-        if (state == State.Standing)
+        switch(state)
         {
+            case State.Standing:
+                lurchTimer -= Time.deltaTime;
+                if (forwardHeld && lurchTimer <= 0f)
+                {
+                    DoLurch();
+                }
 
-            lurchTimer -= Time.deltaTime;
-            if (forwardHeld && lurchTimer <= 0f)
-            {
-                DoLurch();
-            }
-            UpdateTilt(Time.deltaTime);
-            if(tilt.magnitude > fallAngle)
-            {
-                Fall();
-            }       
-        }
-        else // Fallen
-        {
-            tilt = Vector2.MoveTowards(tilt, fallTarget, Time.deltaTime * fallSpeed);
-            fallenTimer -= Time.deltaTime;
-            if(fallenTimer <= 0f)
-            {
-                GetUp();
-            }
-        }
+                UpdateTilt(Time.deltaTime);
 
+                if (tilt.magnitude > fallAngle)
+                {
+                    Fall();
+                }
+                break;
+            case State.Fallen:
+                tilt = Vector2.MoveTowards(tilt, fallTarget, Time.deltaTime * fallSpeed);
+                fallenTimer -= Time.deltaTime;
+
+                if (fallenTimer <= 0f && !health.IsDead)
+                {
+                    GetUp();
+                }
+                break;
+            default:
+                break;
+        }
         ApplyTiltToVisual();
-
     }
 
     void FixedUpdate()
@@ -96,6 +98,7 @@ public class StumbleController : MonoBehaviour
             lurchQueued = false;
         }
     }
+
     void DoLurch()
     {
         lurchTimer = lurchInterval;
@@ -104,6 +107,7 @@ public class StumbleController : MonoBehaviour
         tilt.x += Random.Range(-lurchSideKick, lurchSideKick);
         dip = dipAmount;
     }
+
     void Fall()
     {
         state = State.Fallen;
@@ -112,7 +116,7 @@ public class StumbleController : MonoBehaviour
         rb.linearVelocity = Vector3.zero;
         lurchQueued = false;
 
-        Debug.Log("Fell over!");
+        health.TakeDamage(1);
     }
 
     void GetUp()
@@ -121,7 +125,9 @@ public class StumbleController : MonoBehaviour
         tilt = Vector2.zero;
         dip = dipAmount;
         lurchTimer = lurchInterval;
+        Debug.Log("Got back up!");
     }
+
     void UpdateTilt(float dt)
     {
         noiseTime += dt * noiseSpeed;

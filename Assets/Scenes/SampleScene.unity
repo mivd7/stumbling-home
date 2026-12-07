@@ -850,6 +850,7 @@ GameObject:
   - component: {fileID: 517694069}
   - component: {fileID: 517694068}
   - component: {fileID: 517694073}
+  - component: {fileID: 517694074}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -1009,6 +1010,19 @@ MonoBehaviour:
   fallAngle: 60
   fallSpeed: 600
   getUpTime: 1.5
+--- !u!114 &517694074
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 517694067}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1fde4455d060b2646b1622315b6f9de8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
+  maxHealth: 3
 --- !u!1 &569308916
 GameObject:
   m_ObjectHideFlags: 0
