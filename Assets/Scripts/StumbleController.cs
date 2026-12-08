@@ -61,7 +61,11 @@ public class StumbleController : MonoBehaviour
         }
         return null; // nothing grabbable in reach
     }
-
+    void Reset()
+    {
+        // Preserve visual child if it exists
+        visual = transform.Find("Visual");
+    }
     void Awake()
     {
         rb = GetComponent<Rigidbody>();
@@ -142,6 +146,20 @@ public class StumbleController : MonoBehaviour
     {
         Gizmos.color = Color.yellow;
         Gizmos.DrawWireSphere(transform.position, grabRange);
+    }
+
+    void OnCollisionEnter(Collision collision)
+    {
+        if(state != State.Standing) return;
+
+        Bouncer bouncer = collision.collider.GetComponentInParent<Bouncer>();
+        if(bouncer == null) return;
+        
+        Vector3 normal = collision.GetContact(0).normal;   // away from what we hit, toward us
+        Debug.DrawRay(transform.position, normal * 2f, Color.red, 1f);   // shows the arrow in the Scene view for 1 s
+        Vector2 away = new Vector2(Vector3.Dot(normal, transform.right), Vector3.Dot(normal, transform.forward));
+        tilt += away * bouncer.TiltKick;
+        rb.AddForce(normal * bouncer.PushBack, ForceMode.Impulse);
     }
     void StartGrab()
     {
